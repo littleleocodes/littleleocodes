@@ -23,6 +23,7 @@ flowchart LR
 - **Collect:** job-alert emails read over IMAP (read-only), public applicant-tracking feeds for dozens of employers, and two job-search APIs. No logins to job sites and no automated applying: those were rules from the first day.
 - **Normalize and deduplicate:** titles, companies and locations are cleaned, and the same job from two sources is recognized as one posting.
 - **Filter:** postings that are too senior, outside the target area, below a pay floor or requiring a security clearance are excluded, and every exclusion keeps its reason so the decisions can be audited.
+- **Check requirements:** a second pass reads each posting's requirement lines and holds back postings with a hard requirement, such as a certification, a specific platform or more years than allowed, listing each with its reason instead of hiding it.
 - **Score:** each remaining posting gets a score from configurable weights (title, experience asked, remote, keywords), plus flags for things that matter but do not change the score.
 - **Report:** a report is written twice a day, with the best matches first.
 - **Watch replies:** a second process reads my inboxes for mail about applications I have sent and labels each message as a receipt, a rejection or an interview request.
@@ -31,7 +32,9 @@ The run is scheduled on my PC twice a day, with a cloud run as a backup when the
 
 ## Quality checks
 
-- About 160 automated tests cover the parsers, the filters, the scoring and the report.
+- About 450 automated tests cover the parsers, the filters, the scoring and the report.
+- When a posting is misread, the rule is fixed, a test is added from the posting's own wording, and the last 30 days of postings are re-checked before and after, so a fix does not quietly break something else.
+- Claude Code works from a written instruction file I keep with the project's rules, decisions and guardrails, so every session follows the same decisions.
 - The parsers are tested against real, redacted alert emails, so a change in an email layout shows up as a failing test.
 - A validator checks my application documents before I use them, so nothing in them overstates my experience.
 
